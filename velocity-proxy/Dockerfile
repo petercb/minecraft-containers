@@ -2,10 +2,10 @@
 
 FROM amazoncorretto:26-alpine
 
-ARG VELOCITY_VERSION=4.3.0
-ARG BUILD_ID=44
+ARG VELOCITY_VERSION=4.4.1
+ARG BUILD_ID=1
 ARG VERSION="${VELOCITY_VERSION}-${BUILD_ID}"
-ARG UUID="85be73b90f295acd8d5d45a00ad10bac791d4b72b7554172612a89565ebaaa8f"
+ARG UUID="b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78"
 
 ADD --chmod=444 https://fill-data.papermc.io/v1/objects/${UUID}/velocity-${VELOCITY_VERSION}-${BUILD_ID}.jar /velocity.jar
 
