@@ -3,9 +3,9 @@
 FROM amazoncorretto:26-alpine
 
 ARG PAPER_VERSION=26.3
-ARG BUILD_ID=222
+ARG BUILD_ID=277
 ARG VERSION="${PAPER_VERSION}-${BUILD_ID}"
-ARG UUID="f649771a2190214306fb0cfba22c7b2cbac5df6308b1158309593603ed07d488"
+ARG UUID="7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425"
 
 ADD --chmod=444 https://fill-data.papermc.io/v1/objects/${UUID}/paper-${PAPER_VERSION}-${BUILD_ID}.jar /minecraft.jar
 
