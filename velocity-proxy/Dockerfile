@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM amazoncorretto:26-alpine
+FROM eclipse-temurin:26-jre
 
 ARG VELOCITY_VERSION=4.4.1
 ARG BUILD_ID=1
