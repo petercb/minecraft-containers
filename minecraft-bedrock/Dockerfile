@@ -6,7 +6,7 @@ FROM cgr.dev/chainguard/wolfi-base AS build
 WORKDIR /tmp
 
 # Download Bedrock server, version tracked by Renovate (see renovate.json)
-ARG VERSION=1.26.3.1
+ARG VERSION=1.26.71.1
 ADD https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-${VERSION}.zip server.zip
 
 # Install unzip
