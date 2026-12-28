@@ -1,7 +1,7 @@
 version: 2.1
 setup: true
 orbs:
-  path-filtering: circleci/path-filtering@0.0.2
+  path-filtering: circleci/path-filtering@3.0.0
 workflows:
   generate-config:
     jobs:
@@ -9,7 +9,6 @@ workflows:
           base-revision: master
           config-path: .circleci/continue_config.yml
           mapping: |
-            bedrock-connect/.* build-brc true
             minecraft-bedrock/.* build-mb true
             minecraft-java/.* build-mj true
             velocity-proxy/.* build-velocity true

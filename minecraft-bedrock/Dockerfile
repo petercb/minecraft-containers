@@ -5,7 +5,7 @@ FROM cgr.dev/chainguard/wolfi-base AS build
 
 WORKDIR /tmp
 
-# Download Bedrock server
+# Download Bedrock server, version tracked by Renovate (see renovate.json)
 ARG VERSION=1.26.3.1
 ADD https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-${VERSION}.zip server.zip
 
@@ -21,6 +21,7 @@ RUN <<-EOF
     rm -f ./*.debug
     mkdir -p worlds
     chown -R nonroot:nonroot server.properties worlds
+    echo "core: ${VERSION}" > /VERSION.txt
 EOF
 
 
@@ -36,11 +37,11 @@ COPY --from=set-property /set-property /bin/set-property
 COPY --chmod=555 entrypoint.sh /entrypoint.sh
 COPY --chmod=444 property-definitions.json /etc/bds-property-definitions.json
 COPY --from=build /bedrock /bedrock
+COPY --from=build /VERSION.txt /VERSION.txt
 
 # hadolint ignore=DL3018
 RUN <<-EOF
     apk add --no-cache libcurl4
-    echo "core: ${VERSION}" > /VERSION.txt
 EOF
 
 EXPOSE 19132/udp

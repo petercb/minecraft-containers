@@ -1,12 +1,9 @@
 version: 2.1
 
 orbs:
-  docker: circleci/docker@2
+  docker: circleci/docker@4.0.2
 
 parameters:
-  build-brc:
-    type: boolean
-    default: false
   build-mj:
     type: boolean
     default: false
@@ -21,6 +18,8 @@ commands:
   configure-buildx:
     steps:
       - run: docker buildx create --driver docker-container --name container --node container0 --use
+  # master only: multi-arch build pushed to the registry, tested from there,
+  # then re-tagged as :$VERSION and :latest.
   buildx:
     parameters:
       extra-args:
@@ -86,44 +85,59 @@ commands:
             --tag ${DOCKER_LOGIN}/<< parameters.repo-name >>:$VERSION
             --tag ${DOCKER_LOGIN}/<< parameters.repo-name >>:latest
             .
+  # other branches: build with the Docker orb on a native executor and test the
+  # local image. Nothing is pushed.
+  build-and-test:
+    parameters:
+      extra-args:
+        type: string
+        default: ""
+      repo-name:
+        type: string
+      work-dir:
+        type: string
+    steps:
+      - docker/build:
+          step_name: << parameters.repo-name >> - build (not pushed)
+          registry: local
+          image: << parameters.repo-name >>
+          tag: ci
+          path: << parameters.work-dir >>
+          docker_context: << parameters.work-dir >>
+          extra_build_args: --progress=plain << parameters.extra-args >>
+      - run:
+          name: << parameters.repo-name >> - container-structure-test
+          working_directory: << parameters.work-dir >>
+          command: >-
+            container-structure-test test
+            --image local/<< parameters.repo-name >>:ci
+            --config container-structure-test.yaml
+            --output junit
+            --test-report << parameters.repo-name >>-cst-results.xml
+      - store_test_results:
+          path: << parameters.work-dir >>/<< parameters.repo-name >>-cst-results.xml
   install-cst:
     steps:
       - run:
           name: Install container-structure-test
           command: |
+            arch="$(dpkg --print-architecture)"
             destFile="${HOME}/bin/container-structure-test"
             mkdir -p "${HOME}/bin"
             curl -L -o "${destFile}" \
-              https://storage.googleapis.com/container-structure-test/latest/container-structure-test-linux-amd64
+              "https://storage.googleapis.com/container-structure-test/latest/container-structure-test-linux-${arch}"
             chmod +x "${destFile}"
-  ensure-git-lfs:
-    steps:
-      - run:
-          name: Check/Install Git LFS
-          command: |
-            if ! git lfs version; then
-              sudo apt-get update && sudo apt-get install git-lfs
-            fi
 
 jobs:
+  # master: multi-arch build, pushed
   build:
     machine:
       image: ubuntu-2204:current
     steps:
-      - when:
-          condition: << pipeline.parameters.build-velocity >>
-          steps:
-            - ensure-git-lfs
       - checkout
       - docker/check
       - install-cst
       - configure-buildx
-      - when:
-          condition: << pipeline.parameters.build-brc >>
-          steps:
-            - buildx:
-                repo-name: bedrock-connect
-                work-dir: bedrock-connect
       - when:
           condition: << pipeline.parameters.build-mb >>
           steps:
@@ -144,6 +158,48 @@ jobs:
             - buildx:
                 repo-name: velocity-proxy
                 work-dir: velocity-proxy
+  # other branches: one job per architecture (see the workflow matrix), each
+  # building natively on its own remote Docker engine
+  branch-build:
+    parameters:
+      resource-class:
+        type: enum
+        enum: [medium, arm.medium]
+    executor:
+      name: docker/docker
+      image: cimg/base
+      tag: current
+    # job-level keys override the executor's: arm.medium runs the job
+    # container and its remote Docker engine on Arm
+    resource_class: << parameters.resource-class >>
+    steps:
+      - checkout
+      - setup_remote_docker
+      - docker/check
+      - install-cst
+      # Bedrock Dedicated Server is only published for x86-64
+      - when:
+          condition:
+            and:
+              - << pipeline.parameters.build-mb >>
+              - equal: [medium, << parameters.resource-class >>]
+          steps:
+            - build-and-test:
+                repo-name: minecraft-bedrock-server
+                work-dir: minecraft-bedrock
+                extra-args: --target=runtime
+      - when:
+          condition: << pipeline.parameters.build-mj >>
+          steps:
+            - build-and-test:
+                repo-name: minecraft-java
+                work-dir: minecraft-java
+      - when:
+          condition: << pipeline.parameters.build-velocity >>
+          steps:
+            - build-and-test:
+                repo-name: velocity-proxy
+                work-dir: velocity-proxy
 
 workflows:
   version: 2
@@ -151,3 +207,14 @@ workflows:
     jobs:
       - build:
           context: DockerHub
+          filters:
+            branches:
+              only: master
+      - branch-build:
+          context: DockerHub
+          matrix:
+            parameters:
+              resource-class: [medium, arm.medium]
+          filters:
+            branches:
+              ignore: master
