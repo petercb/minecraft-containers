@@ -111,7 +111,6 @@ commands:
           command: >-
             container-structure-test test
             --image local/<< parameters.repo-name >>:ci
-            --platform linux/$(dpkg --print-architecture)
             --config container-structure-test.yaml
             --output junit
             --test-report << parameters.repo-name >>-cst-results.xml
