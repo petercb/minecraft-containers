@@ -1,0 +1,87 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "ignorePresets": ["workarounds:javaLTSVersions"],
+  "customDatasources": {
+    "papermc": {
+      "description": "PaperMC Fill API: latest build of every release version, as <version>-<build>",
+      "defaultRegistryUrlTemplate": "https://fill.papermc.io/v3/projects/{{packageName}}/versions",
+      "format": "json",
+      "transformTemplates": [
+        "{ \"releases\": versions[$count(builds) > 0 and $not($contains(version.id, \"-\"))].{ \"version\": version.id & \"-\" & $string($max(builds)) }[] }"
+      ]
+    },
+    "bedrock-server": {
+      "description": "Minecraft Bedrock Dedicated Server, current stable Linux release",
+      "defaultRegistryUrlTemplate": "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links",
+      "format": "json",
+      "transformTemplates": [
+        "{ \"releases\": [{ \"version\": $match(result.links[downloadType = \"serverBedrockLinux\"].downloadUrl, /bedrock-server-([\\d.]+)\\.zip$/).groups[0] }] }"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Paper: ARG VERSION=<mc version>-<build>",
+      "managerFilePatterns": ["/^minecraft-java/Dockerfile$/"],
+      "matchStrings": ["ARG VERSION=(?<currentValue>\\S+)"],
+      "datasourceTemplate": "custom.papermc",
+      "depNameTemplate": "paper",
+      "packageNameTemplate": "paper",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?-(?<build>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Velocity: ARG VERSION=<velocity version>-<build>",
+      "managerFilePatterns": ["/^velocity-proxy/Dockerfile$/"],
+      "matchStrings": ["ARG VERSION=(?<currentValue>\\S+)"],
+      "datasourceTemplate": "custom.papermc",
+      "depNameTemplate": "velocity",
+      "packageNameTemplate": "velocity",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?-(?<build>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Bedrock Dedicated Server: ARG VERSION=<version>",
+      "managerFilePatterns": ["/^minecraft-bedrock/Dockerfile$/"],
+      "matchStrings": ["ARG VERSION=(?<currentValue>\\S+)"],
+      "datasourceTemplate": "custom.bedrock-server",
+      "depNameTemplate": "bedrock-server",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "JRE major version asserted in container-structure-test.yaml, kept in step with the eclipse-temurin base image",
+      "managerFilePatterns": ["/^(minecraft-java|velocity-proxy)/container-structure-test\\.yaml$/"],
+      "matchStrings": ["Temurin-(?<major>\\d+)\\\\\\."],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "eclipse-temurin",
+      "currentValueTemplate": "{{{major}}}-jre",
+      "autoReplaceStringTemplate": "Temurin-{{{replace '-jre' '' newValue}}}\\.",
+      "versioningTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Update the base image and the test assertion about it together",
+      "matchDepNames": ["eclipse-temurin"],
+      "groupName": "eclipse-temurin"
+    },
+    {
+      "matchDepNames": ["paper"],
+      "commitMessagePrefix": "minecraft-java:",
+      "commitMessageTopic": ""
+    },
+    {
+      "matchDepNames": ["velocity"],
+      "commitMessagePrefix": "velocity-proxy:",
+      "commitMessageTopic": ""
+    },
+    {
+      "matchDepNames": ["bedrock-server"],
+      "commitMessagePrefix": "minecraft-bedrock:",
+      "commitMessageTopic": ""
+    }
+  ]
+}

@@ -1,23 +1,41 @@
 # syntax=docker/dockerfile:1
 
+# The jar is platform independent, so fetch it on the build host rather than
+# under emulation for each target platform.
+# hadolint ignore=DL3029
+FROM --platform=$BUILDPLATFORM alpine:3 AS fetch
+
+# <paper version>-<build>, tracked by Renovate (see renovate.json)
+ARG VERSION=26.3-278
+
+# hadolint ignore=DL3018
+RUN apk add --no-cache curl jq
+
+# Look up the build on the PaperMC Fill API, then download and verify the jar.
+# The object hash that forms the download URL is resolved here, not hardcoded.
+WORKDIR /out
+RUN <<-EOF
+    set -eu
+    api="https://fill.papermc.io/v3/projects/paper/versions/${VERSION%-*}/builds/${VERSION##*-}"
+    ua="minecraft-containers (https://github.com/petercb/minecraft-containers)"
+    curl -fsSL -A "${ua}" -o build.json "${api}"
+    url="$(jq -r '.downloads["server:default"].url' build.json)"
+    sha256="$(jq -r '.downloads["server:default"].checksums.sha256' build.json)"
+    curl -fsSL -A "${ua}" -o minecraft.jar "${url}"
+    echo "${sha256}  minecraft.jar" > minecraft.jar.sha256
+    sha256sum -c minecraft.jar.sha256
+    echo "core: ${VERSION}" > VERSION.txt
+EOF
+
 FROM eclipse-temurin:26-jre
 
-ARG PAPER_VERSION=26.3
-ARG BUILD_ID=278
-ARG VERSION="${PAPER_VERSION}-${BUILD_ID}"
-ARG UUID="4f241ca112ac83c862ef6ccb06fa9b6f89a2e65a3ca20d0d3e0ab90815683a80"
-
-ADD --chmod=444 https://fill-data.papermc.io/v1/objects/${UUID}/paper-${PAPER_VERSION}-${BUILD_ID}.jar /minecraft.jar
+COPY --from=fetch --chmod=444 /out/minecraft.jar /minecraft.jar
+COPY --from=fetch /out/VERSION.txt /VERSION.txt
 
 EXPOSE 25565
 EXPOSE 25575
 
 COPY entrypoint.sh /
-
-# hadolint ignore=DL3018
-RUN <<-EOF
-    echo "core: ${PAPER_VERSION}" > /VERSION.txt
-EOF
 
 USER 1000
 
