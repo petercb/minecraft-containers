@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "ignorePresets": ["workarounds:javaLTSVersions"],
   "customDatasources": {
     "papermc": {
       "description": "PaperMC Fill API: latest build of every release version, as <version>-<build>",
