@@ -27,7 +27,7 @@ RUN <<-EOF
     echo "core: ${VERSION}" > VERSION.txt
 EOF
 
-FROM eclipse-temurin:26-jre
+FROM eclipse-temurin:27-jre
 
 COPY --from=fetch --chmod=444 /out/velocity.jar /velocity.jar
 COPY --from=fetch /out/VERSION.txt /VERSION.txt

@@ -26,4 +26,4 @@ commandTests:
     args:
       - "-version"
     expectedError:
-      - 'Temurin-26\.'
+      - 'Temurin-27\.'
