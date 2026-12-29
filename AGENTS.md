@@ -6,8 +6,8 @@ Guidance for AI coding agents working in this repository.
 
 Monorepo of Docker images published to Docker Hub as `petercb/<name>`. Each top-level directory is an independent image with its own `Dockerfile`, `entrypoint.sh`, `container-structure-test.yaml` and `README.md`:
 
-- `minecraft-java/` — PaperMC server on `eclipse-temurin:26-jre` (ports 25565, 25575)
-- `velocity-proxy/` — Velocity proxy on `eclipse-temurin:26-jre` (port 25577)
+- `minecraft-java/` — PaperMC server on `eclipse-temurin:25-jre` (ports 25565, 25575)
+- `velocity-proxy/` — Velocity proxy on `eclipse-temurin:25-jre` (port 25577)
 - `minecraft-bedrock/` — Bedrock Dedicated Server on Chainguard `wolfi-base`, amd64 only. Multi-stage (`build` → `runtime`); configured via env vars mapped to `server.properties` by `set-property` using `property-definitions.json`. Also has `manifests/` (kustomize for Kubernetes) and `build-env.sh` (forces `linux/amd64`, sourced by `local-build-test.sh`).
 
 ## Commands
@@ -22,7 +22,7 @@ Monorepo of Docker images published to Docker Hub as `petercb/<name>`. Each top-
   - Bedrock uses the plain Bedrock version (e.g. `1.26.71.1`), taken from the stable Linux link on the minecraft.net download API (custom datasource `bedrock-server`).
   - To bump manually, change only `ARG VERSION`.
 - CI extracts the version with `grep '^ARG ' Dockerfile | cut -d' ' -f2` and `eval`s it, then expects a `VERSION` variable. Keep `ARG VERSION=...` defined as simple `NAME=value` lines, and don't add valueless `ARG VERSION` redeclarations in other stages (`eval` would try to run them as a command). Pass values between stages through files instead (see the `fetch` stage writing `/out/VERSION.txt`).
-- The image JRE major version is asserted in `container-structure-test.yaml` (e.g. `Temurin-26\.`); Renovate updates the `FROM` lines and this assertion together in one PR (the `workarounds:javaLTSVersions` preset is disabled in `renovate.json` so non-LTS Java releases are tracked). Do the same by hand if changing the base image manually.
+- The image JRE major version is asserted in `container-structure-test.yaml` (e.g. `Temurin-25\.`); Renovate updates the `FROM` lines and this assertion together in one PR (`config:recommended` includes `workarounds:javaLTSVersions`, so only LTS Java releases are proposed: Paper and Velocity require Java 25, the current LTS, and the next is 29). Do the same by hand if changing the base image manually.
 
 ## CI (CircleCI)
 
