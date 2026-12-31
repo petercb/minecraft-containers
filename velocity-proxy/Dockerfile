@@ -6,7 +6,7 @@
 FROM --platform=$BUILDPLATFORM alpine:3 AS fetch
 
 # <velocity version>-<build>, tracked by Renovate (see renovate.json)
-ARG VERSION=4.4.1-1
+ARG VERSION=4.4.2-1
 
 # hadolint ignore=DL3018
 RUN apk add --no-cache curl jq
