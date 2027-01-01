@@ -16,7 +16,7 @@ docker run -d -p 25565:25565 --name minecraft petercb/minecraft-java
 
 ## Environment Variables
 
-JAVA_OPTS : Specify Java options, defaults to a performance tuned set for minecraft
+JAVA_OPTS : Specify Java options, defaults to the flags PaperMC recommends for the bundled version (fetched at build time)
 
 JAR_FILE : Override the Jar file to run
 

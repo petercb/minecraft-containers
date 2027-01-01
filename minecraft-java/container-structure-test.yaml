@@ -19,6 +19,9 @@ fileExistenceTests:
     path: "/minecraft.jar"
     permissions: "-r--r--r--"
     shouldExist: true
+  - name: java-opts
+    path: "/java-opts.txt"
+    shouldExist: true
 
 commandTests:
   - name: "java"
@@ -27,3 +30,9 @@ commandTests:
       - "-version"
     expectedError:
       - 'Temurin-25\.'
+  - name: "default java opts"
+    command: "cat"
+    args:
+      - "/java-opts.txt"
+    expectedOutput:
+      - '-XX:\+UseG1GC'

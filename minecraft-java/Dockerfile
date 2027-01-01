@@ -25,12 +25,18 @@ RUN <<-EOF
     echo "${sha256}  minecraft.jar" > minecraft.jar.sha256
     sha256sum -c minecraft.jar.sha256
     echo "core: ${VERSION}" > VERSION.txt
+    # PaperMC's recommended JVM flags for this version; fall back to these when it lists none
+    default_opts="-XX:+UseCompactObjectHeaders -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxTenuringThreshold=1 -XX:SurvivorRatio=32"
+    curl -fsSL -A "${ua}" -o version.json "https://fill.papermc.io/v3/projects/paper/versions/${VERSION%-*}"
+    opts="$(jq -r '.version.java.flags.recommended // [] | join(" ")' version.json)"
+    echo "${opts:-${default_opts}}" > java-opts.txt
 EOF
 
 FROM eclipse-temurin:25-jre
 
 COPY --from=fetch --chmod=444 /out/minecraft.jar /minecraft.jar
 COPY --from=fetch /out/VERSION.txt /VERSION.txt
+COPY --from=fetch /out/java-opts.txt /java-opts.txt
 
 EXPOSE 25565
 EXPOSE 25575
@@ -40,8 +46,6 @@ COPY entrypoint.sh /
 USER 1000
 
 WORKDIR /minecraft
-
-ENV JAVA_OPTS="-XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxTenuringThreshold=1 -XX:SurvivorRatio=32 -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true"
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["--nogui"]
