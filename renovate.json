@@ -3,11 +3,11 @@
   "extends": ["config:recommended"],
   "customDatasources": {
     "papermc": {
-      "description": "PaperMC Fill API: latest build of every release version, as <version>-<build>",
-      "defaultRegistryUrlTemplate": "https://fill.papermc.io/v3/projects/{{packageName}}/versions",
+      "description": "PaperMC Fill API: STABLE builds of a version, as <version>-<build>. The per-version registryUrls are set in packageRules; the channel filter only works on the per-version builds endpoint.",
+      "defaultRegistryUrlTemplate": "https://fill.papermc.io/v3/projects/{{packageName}}/versions/latest/builds?channel=STABLE",
       "format": "json",
       "transformTemplates": [
-        "{ \"releases\": versions[$count(builds) > 0 and $not($contains(version.id, \"-\"))].{ \"version\": version.id & \"-\" & $string($max(builds)) }[] }"
+        "{ \"releases\": [$.{ \"version\": $substringBefore($substringAfter(downloads.\"server:default\".name, \"-\"), \".jar\") }] }"
       ]
     },
     "bedrock-server": {
@@ -66,6 +66,22 @@
       "description": "Update the base image and the test assertion about it together",
       "matchDepNames": ["eclipse-temurin"],
       "groupName": "eclipse-temurin"
+    },
+    {
+      "description": "Add a new Minecraft version here once it has STABLE builds (or to watch for them)",
+      "matchDepNames": ["paper"],
+      "registryUrls": [
+        "https://fill.papermc.io/v3/projects/paper/versions/26.4/builds?channel=STABLE",
+        "https://fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE"
+      ]
+    },
+    {
+      "description": "Add a new Velocity version here once it is released",
+      "matchDepNames": ["velocity"],
+      "registryUrls": [
+        "https://fill.papermc.io/v3/projects/velocity/versions/4.4.2/builds?channel=STABLE",
+        "https://fill.papermc.io/v3/projects/velocity/versions/4.4.1/builds?channel=STABLE"
+      ]
     },
     {
       "matchDepNames": ["paper"],
