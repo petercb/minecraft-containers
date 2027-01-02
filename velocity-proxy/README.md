@@ -21,6 +21,8 @@ JAVA_OPTS : Specify Java options, defaults to the flags PaperMC recommends for t
 
 Heap size follows the container memory limit (50% max); set a limit, or it is taken from host RAM.
 
+JAVA_OPTS_APPEND : Extra Java options added after `JAVA_OPTS`, without replacing its defaults. Empty by default.
+
 JAR_FILE : Override the Jar file to run
 
 ## Breaking Changes

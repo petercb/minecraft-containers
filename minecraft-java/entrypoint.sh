@@ -7,7 +7,7 @@ echo "eula=true" > eula.txt
 # Unset means the image default; set-but-empty means no flags
 JAVA_OPTS="${JAVA_OPTS-$(cat /java-opts.txt)}"
 
-command="java ${JAVA_OPTS:-} -jar ${JAR_FILE:-/minecraft.jar} $*"
+command="java ${JAVA_OPTS:-} ${JAVA_OPTS_APPEND:-} -jar ${JAR_FILE:-/minecraft.jar} $*"
 
 echo "Running: '${command}'"
 exec ${command}
