@@ -18,6 +18,8 @@ docker run -d -p 25565:25565 --name minecraft petercb/minecraft-java
 
 JAVA_OPTS : Specify Java options, defaults to the flags PaperMC recommends for the bundled version (fetched at build time)
 
+Heap size follows the container memory limit (75% max and initial); set a limit, or it is taken from host RAM.
+
 JAR_FILE : Override the Jar file to run
 
 ## Breaking Changes

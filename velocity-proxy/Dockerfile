@@ -29,7 +29,8 @@ RUN <<-EOF
     default_opts="-XX:+UseG1GC -XX:G1HeapRegionSize=4M -XX:+UnlockExperimentalVMOptions -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch -XX:MaxInlineLevel=15"
     curl -fsSL -A "${ua}" -o version.json "https://fill.papermc.io/v3/projects/velocity/versions/${VERSION%-*}"
     opts="$(jq -r '.version.java.flags.recommended // [] | join(" ")' version.json)"
-    echo "${opts:-${default_opts}}" > java-opts.txt
+    # Heap sizing is not part of the recommended flags; size it from the container limit
+    echo "${opts:-${default_opts}} -XX:MaxRAMPercentage=50" > java-opts.txt
 EOF
 
 FROM eclipse-temurin:25-jre

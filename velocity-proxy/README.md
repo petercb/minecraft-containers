@@ -19,6 +19,8 @@ docker run -d -p 25577:25577 --name minecraft petercb/velocity-proxy
 JAVA_OPTS : Specify Java options, defaults to the flags PaperMC recommends for the bundled version
 (fetched at build time), or a tuned set if it lists none
 
+Heap size follows the container memory limit (50% max); set a limit, or it is taken from host RAM.
+
 JAR_FILE : Override the Jar file to run
 
 ## Breaking Changes
